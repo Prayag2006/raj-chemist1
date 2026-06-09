@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.git
+.gitignore
+dataset/
+*.pkl
+train_status.json
+node_modules/
+*.log
+.DS_Store

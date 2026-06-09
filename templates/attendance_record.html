@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Log{% endblock %}
+
+{% block header_title %}Log History{% endblock %}
+
+{% block content %}
+<style>
+  .border-late { border-color: #D9534F !important; }
+  .border-checkin { border-color: #50B948 !important; }
+  .border-checkout { border-color: #F5AF23 !important; }
+  .text-late { color: #D9534F !important; }
+  .text-checkin { color: #50B948 !important; }
+  .text-checkout { color: #F5AF23 !important; }
+</style>
+<div class="action-bar">
+  <div class="pill-input-group">
+    <span>Period: <strong>{{ period | capitalize }}</strong></span>
+    <i class="fa-regular fa-calendar"></i>
+  </div>
+  
+  <div class="action-buttons">
+    <a href="/attendance_record?period=daily" class="btn-mock btn-mock-outline">Daily</a>
+    <a href="/attendance_record?period=weekly" class="btn-mock btn-mock-outline">Weekly</a>
+    <a href="/attendance_record?period=monthly" class="btn-mock btn-mock-outline">Monthly</a>
+    <a href="/download_csv" class="btn-mock btn-mock-primary"><i class="fa-solid fa-download me-1"></i> Export</a>
+  </div>
+</div>
+
+<div class="timeline-table-wrapper mt-4">
+  <table class="timeline-table">
+    <thead>
+      <tr>
+        <th>Timestamp</th>
+        <th>Status Bar</th>
+        <th>Member Info</th>
+        <th class="text-end">ID</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td class="day-label">
+            <div>
+                <strong class="date-part">{{ r[3] }}</strong><br/>
+                <span class="text-muted small time-part">{{ r[5] }}</span>
+            </div>
+        </td>
+        <td style="width: 50%;">
+            <div class="time-block-container">
+                {% if r[4] == "Late Check In" %}
+                    {% set border_cls = "border-late" %}
+                    {% set text_cls = "text-late" %}
+                    {% set icon = "fa-clock" %}
+                {% elif r[4] == "Check In" %}
+                    {% set border_cls = "border-checkin" %}
+                    {% set text_cls = "text-checkin" %}
+                    {% set icon = "fa-arrow-right-to-bracket" %}
+                {% else %}
+                    {% set border_cls = "border-checkout" %}
+                    {% set text_cls = "text-checkout" %}
+                    {% set icon = "fa-arrow-right-from-bracket" %}
+                {% endif %}
+                <div class="time-block {{ border_cls }}" style="left: 20%; width: 60%;">
+                    <div class="block-details">
+                        <span class="block-hours"><i class="fa-solid {{ icon }} me-1 {{ text_cls }}"></i> {{ r[4] if r[4] else 'Registered' }}</span>
+                        <span class="block-sub">Biometric Auto Verification</span>
+                    </div>
+                </div>
+            </div>
+        </td>
+        <td style="font-weight: 600;">
+            <i class="fa-regular fa-circle-user text-muted me-1"></i> {{ r[2] }}
+        </td>
+        <td class="text-end text-muted">
+            #{{ r[1] }}
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="4" class="text-center p-5 text-muted">
+            <i class="fa-regular fa-folder-open fa-2x mb-2 d-block"></i>
+            No records exist for this timeframe.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% endblock %}
